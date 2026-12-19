@@ -15,6 +15,9 @@
 #       index is "none" for plain traces; accesses = page accesses the run made.
 #       status is "ok", or "error" if the run failed (the numbers are then empty).
 #   <out_dir>/structure.csv   the index structure line of each index run.
+#   <out_dir>/lookup_phase.csv  extra: hits and misses of the lookup phase alone.
+#   <out_dir>/level_misses.csv  extra: idx_point lookup misses per B+tree level
+#                               (root first) or per hash step (directory, bucket).
 
 set -u
 
@@ -37,6 +40,7 @@ find_bin() {
 
 SIM="$(find_bin sim)"
 INDEX_SIM="$(find_bin index_sim)"
+LEVEL_MISSES="$(find_bin level_misses)"
 
 mkdir -p "$OUT"
 RESULTS="$OUT/results.csv"
@@ -97,5 +101,57 @@ run_index idx_point hash
 run_index idx_point btree
 run_index idx_range btree
 
-echo "$runs runs, $failed failed. Results in $RESULTS and $STRUCTURE"
+# ---- Extra (not one of the 48): the lookup phase on its own ----
+# Both index files start with 2000 inserts. Running only those inserts gives
+# exactly the first part of the full run (same policy state), so
+# full - inserts-only = the lookup phase (idx_point: 4000 gets;
+# idx_range: 2000 gets + 20 range scans).
+PHASE="$OUT/lookup_phase.csv"
+echo "workload,index,frames,policy,phase_accesses,phase_hits,phase_misses,phase_hit_ratio" > "$PHASE"
+tmpdir="$(mktemp -d)"
+trap 'rm -rf "$tmpdir"' EXIT
+
+lookup_phase() {  # ops_name index
+  local ops="$1" index="$2" prefix="$tmpdir/$1_inserts.ops" frames policy full pre
+  grep -v '^#' "$TRACES/$ops.ops" | head -n 2000 > "$prefix"
+  if grep -qv '^I ' "$prefix"; then
+    echo "  warning: first 2000 operations of $ops are not all inserts" >&2
+  fi
+  for frames in "${FRAMES[@]}"; do
+    for policy in "${POLICIES[@]}"; do
+      full="$("$INDEX_SIM" "$TRACES/$ops.ops" "$index" "$frames" "$policy" | tr -d '\r' | sed -n 2p)"
+      pre="$("$INDEX_SIM" "$prefix" "$index" "$frames" "$policy" | tr -d '\r' | sed -n 2p)"
+      if [[ -z "$full" || -z "$pre" ]]; then
+        echo "  FAILED lookup phase: $ops $index $frames $policy" >&2
+        failed=$((failed + 1))
+        continue
+      fi
+      awk -F, -v a="$full" -v b="$pre" -v w="$ops,$index,$frames,$policy" 'BEGIN {
+        split(a, f, ","); split(b, p, ",");
+        h = f[3] - p[3]; m = f[4] - p[4];
+        printf "%s,%d,%d,%d,%.4f\n", w, h + m, h, m, (h + m) ? h / (h + m) : 0 }' >> "$PHASE"
+    done
+  done
+}
+
+lookup_phase idx_point hash
+lookup_phase idx_point btree
+lookup_phase idx_range btree
+
+# ---- Extra: which pages stay hot during idx_point lookups ----
+LEVELS="$OUT/level_misses.csv"
+echo "index,frames,policy,gets,step1,step2,step3,step4,step5,step6" > "$LEVELS"
+for index in btree hash; do
+  for frames in "${FRAMES[@]}"; do
+    for policy in "${POLICIES[@]}"; do
+      if ! "$LEVEL_MISSES" "$TRACES/idx_point.ops" "$index" "$frames" "$policy" \
+           | tr -d '\r' >> "$LEVELS"; then
+        echo "  FAILED level misses: $index $frames $policy" >&2
+        failed=$((failed + 1))
+      fi
+    done
+  done
+done
+
+echo "$runs runs, $failed failed. Results in $OUT/"
 [[ "$failed" -eq 0 ]]

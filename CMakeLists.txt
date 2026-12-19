@@ -27,9 +27,10 @@ if(PAGEFORGE_ASAN)
   endif()
 endif()
 
-# ---- Core library: policies, buffer pool, trace reader ----
+# ---- Core library: policies, buffer pool, readers, indexes ----
 add_library(pageforge_core
   src/arc_policy.cpp
+  src/bplus_tree.cpp
   src/buffer_pool.cpp
   src/clock_policy.cpp
   src/extendible_hash.cpp
@@ -50,6 +51,10 @@ target_link_libraries(sim PRIVATE pageforge_core)
 
 add_executable(index_sim apps/index_sim_main.cpp)
 target_link_libraries(index_sim PRIVATE pageforge_core)
+
+# Analysis tool for the report: lookup misses per B+tree level / hash step.
+add_executable(level_misses apps/level_misses_main.cpp)
+target_link_libraries(level_misses PRIVATE pageforge_core)
 
 # ---- Tests ----
 if(PAGEFORGE_BUILD_TESTS)
@@ -77,6 +82,7 @@ if(PAGEFORGE_BUILD_TESTS)
     tests/buffer_pool_test.cpp
     tests/ops_reader_test.cpp
     tests/extendible_hash_test.cpp
+    tests/bplus_tree_test.cpp
   )
   target_link_libraries(pageforge_tests PRIVATE pageforge_core GTest::gtest_main)
   target_compile_definitions(pageforge_tests PRIVATE

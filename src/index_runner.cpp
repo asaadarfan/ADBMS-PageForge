@@ -2,6 +2,7 @@
 
 #include <stdexcept>
 
+#include "pageforge/bplus_tree.h"
 #include "pageforge/extendible_hash.h"
 
 namespace pageforge {
@@ -10,7 +11,9 @@ std::unique_ptr<Index> MakeIndex(const std::string& name, PageTracker& tracker) 
   if (name == "hash") {
     return std::make_unique<ExtendibleHash>(tracker);
   }
-  // Increment 4 adds "btree" here.
+  if (name == "btree") {
+    return std::make_unique<BPlusTree>(tracker);
+  }
   return nullptr;
 }
 

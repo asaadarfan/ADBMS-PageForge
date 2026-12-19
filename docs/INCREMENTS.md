@@ -30,7 +30,10 @@ cmake -S . -B build && cmake --build build
 ./build/sim traces/tiny.trace 3 lru
 ./build/index_sim traces/idx_tiny_hash.ops hash 3 lru --dump
 ctest --test-dir build
-bash scripts/run_experiments.sh        # all 48 runs -> results/results.csv, results/structure.csv
+bash scripts/run_experiments.sh        # all 48 runs + lookup-phase and per-level extras -> results/*.csv
+python scripts/make_figures.py         # graphs -> results/figures/*.png (needs matplotlib)
 ```
+
+The report is [report/REPORT.md](../report/REPORT.md); its figures are read from `results/figures/`.
 
 AddressSanitizer: `cmake -S . -B build-asan -DPAGEFORGE_ASAN=ON` (GCC/Clang on Linux or macOS).
