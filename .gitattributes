@@ -1,0 +1,7 @@
+# Keep Unix line endings on every OS: the script must run in bash, and the
+# tests compare the trace and expected files line by line.
+*.sh       text eol=lf
+*.py       text eol=lf
+*.trace    text eol=lf
+*.ops      text eol=lf
+expected/* text eol=lf

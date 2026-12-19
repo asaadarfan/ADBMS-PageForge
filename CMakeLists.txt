@@ -18,6 +18,12 @@ else()
   add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
 
+# MinGW (e.g. VS Code on Windows): link the C++ runtime into the programs, so
+# they do not load a different libstdc++ DLL (such as Git Bash's) and crash.
+if(MINGW)
+  add_link_options(-static)
+endif()
+
 if(PAGEFORGE_ASAN)
   if(MSVC)
     add_compile_options(/fsanitize=address)

@@ -1,6 +1,8 @@
 # PageForge Lite: Buffer Pool and Index Simulator — Experiment Report
 
-**Course:** Advanced DBMS · **Instructor:** Ahsan Shah · **Team:** _Member 1, Member 2, Member 3, Member 4_
+> The submitted report is the IEEE-format PDF, [PageForge_Report.pdf](PageForge_Report.pdf). This file holds the same results in Markdown.
+
+**Course:** Advanced DBMS · **Instructor:** Ahsan Shah · **Team:** Asaad Arfan Miana (2024115), Deepak Kumar (2024149), Yousaf Rehman (2024490), Asfar Javed (2024356)
 
 ## 1. What we measured
 
