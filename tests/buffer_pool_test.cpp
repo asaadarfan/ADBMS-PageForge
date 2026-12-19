@@ -100,9 +100,28 @@ TEST(TinyTrace, Clock) {
   EXPECT_EQ(RunTrace("tiny.trace", 3, "clock"), "clock,3,3,21,18,4,0.1250");
 }
 
+TEST(TinyTrace, Lru2) {
+  EXPECT_EQ(RunTrace("tiny.trace", 3, "lru2"), "lru2,3,9,15,12,3,0.3750");
+}
+
+TEST(TinyTrace, Arc) {
+  EXPECT_EQ(RunTrace("tiny.trace", 3, "arc"), "arc,3,6,18,15,4,0.2500");
+}
+
+TEST(PolicyFactory, BuildsEveryListedPolicy) {
+  for (const auto& name : pageforge::AvailablePolicies()) {
+    auto p = pageforge::MakePolicy(name, 4);
+    ASSERT_TRUE(p != nullptr) << name;
+    EXPECT_EQ(p->Name(), name);
+    EXPECT_EQ(p->Size(), 0u);
+  }
+  EXPECT_EQ(pageforge::AvailablePolicies().size(), 4u);
+}
+
 // The pool must stay consistent with the policy on a big trace.
 TEST(BufferPool, CountsAddUpOnLargeTrace) {
-  for (const char* policy : {"lru", "clock"}) {
+  for (const auto& name : pageforge::AvailablePolicies()) {
+    const char* policy = name.c_str();
     auto trace = pageforge::ReadTraceFile(std::string(PAGEFORGE_TRACES_DIR) +
                                           "/mixed.trace");
     BufferPool pool(32, pageforge::MakePolicy(policy, 32));

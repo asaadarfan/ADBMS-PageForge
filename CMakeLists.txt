@@ -29,8 +29,10 @@ endif()
 
 # ---- Core library: policies, buffer pool, trace reader ----
 add_library(pageforge_core
+  src/arc_policy.cpp
   src/buffer_pool.cpp
   src/clock_policy.cpp
+  src/lru2_policy.cpp
   src/lru_policy.cpp
   src/policy_factory.cpp
   src/trace_reader.cpp
@@ -62,6 +64,8 @@ if(PAGEFORGE_BUILD_TESTS)
     tests/trace_reader_test.cpp
     tests/lru_policy_test.cpp
     tests/clock_policy_test.cpp
+    tests/lru2_policy_test.cpp
+    tests/arc_policy_test.cpp
     tests/buffer_pool_test.cpp
   )
   target_link_libraries(pageforge_tests PRIVATE pageforge_core GTest::gtest_main)
