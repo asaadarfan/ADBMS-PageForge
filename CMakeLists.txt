@@ -32,8 +32,13 @@ add_library(pageforge_core
   src/arc_policy.cpp
   src/buffer_pool.cpp
   src/clock_policy.cpp
+  src/extendible_hash.cpp
+  src/index.cpp
+  src/index_runner.cpp
   src/lru2_policy.cpp
   src/lru_policy.cpp
+  src/ops_reader.cpp
+  src/page_tracker.cpp
   src/policy_factory.cpp
   src/trace_reader.cpp
 )
@@ -42,6 +47,9 @@ target_include_directories(pageforge_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/inc
 # ---- Programs ----
 add_executable(sim apps/sim_main.cpp)
 target_link_libraries(sim PRIVATE pageforge_core)
+
+add_executable(index_sim apps/index_sim_main.cpp)
+target_link_libraries(index_sim PRIVATE pageforge_core)
 
 # ---- Tests ----
 if(PAGEFORGE_BUILD_TESTS)
@@ -67,10 +75,13 @@ if(PAGEFORGE_BUILD_TESTS)
     tests/lru2_policy_test.cpp
     tests/arc_policy_test.cpp
     tests/buffer_pool_test.cpp
+    tests/ops_reader_test.cpp
+    tests/extendible_hash_test.cpp
   )
   target_link_libraries(pageforge_tests PRIVATE pageforge_core GTest::gtest_main)
   target_compile_definitions(pageforge_tests PRIVATE
-    PAGEFORGE_TRACES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/traces")
+    PAGEFORGE_TRACES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/traces"
+    PAGEFORGE_EXPECTED_DIR="${CMAKE_CURRENT_SOURCE_DIR}/expected")
 
   include(GoogleTest)
   gtest_discover_tests(pageforge_tests)

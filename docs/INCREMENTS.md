@@ -28,7 +28,9 @@ traces/, expected/   supplied data
 ```
 cmake -S . -B build && cmake --build build
 ./build/sim traces/tiny.trace 3 lru
+./build/index_sim traces/idx_tiny_hash.ops hash 3 lru --dump
 ctest --test-dir build
+bash scripts/run_experiments.sh        # all 48 runs -> results/results.csv, results/structure.csv
 ```
 
 AddressSanitizer: `cmake -S . -B build-asan -DPAGEFORGE_ASAN=ON` (GCC/Clang on Linux or macOS).
